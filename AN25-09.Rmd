@@ -1,0 +1,1350 @@
+---
+title: "Transnationalism in Aotearoa New Zealand: Initial Data Assembly"
+output: html_document
+date: "2025-10-31"
+---
+
+## Analytical Note 25/09
+### Tim Hughes
+
+JEL Classifications: F22
+
+Staff and teams are writing in their individual capacity and the views are not necessarily a "Treasury" view. Please read our disclaimer. This work makes use of Stats NZ's Integrated Data Infrastructure (IDI), please also read the IDI disclaimer.^[Access to the data used in this study was provided by Stats NZ under conditions designed to give effect to the security and confidentiality provisions of the Statistics Act 1975. The results presented in this study are the work of the author, not Stats NZ or individual data suppliers.
+These results are not official statistics. They have been created for research purposes from the Integrated Data Infrastructure (IDI) which is carefully managed by Stats NZ. For more information about the IDI please visit https://www.stats.govt.nz/integrated-data/.
+The results are based in part on tax data supplied by Inland Revenue to Stats NZ under the Tax Administration Act 1994 for statistical purposes. Any discussion of data limitations or weaknesses is in the context of using the IDI for statistical purposes, and is not related to the data’s ability to support Inland Revenue’s core operational requirements.
+]
+
+Acknowledgements: Support from Sarah Crichton, Jacques Poot, Louis Warren, Kim Dunstan, David Rea, Gerald Minnee and Hannes Diener is gratefully acknowledged.
+The code used to produce the statistics used in this report can be accessed at the following GitHub address https://github.com/Treasury-Analytics-and-Insights/AN25-09 
+
+
+The code used to produce the statistics used in this report can be accessed at the following GitHub address:
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE)
+
+library(data.table)
+library(ggplot2)
+library(readxl)
+
+
+tsy_palette12 <- c(
+  rgb(122, 143, 34, maxColorValue = 255),
+  rgb(62, 101, 50, maxColorValue = 255),
+  rgb(0, 113, 136, maxColorValue = 255),
+  rgb(0, 79, 103, maxColorValue = 255),
+  rgb(239, 150, 108, maxColorValue = 255),
+  rgb(241, 164, 45, maxColorValue = 255),
+  rgb(188, 214, 81, maxColorValue = 255),
+  rgb(0, 181, 228, maxColorValue = 255),
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+tsy_palette11 <- c(
+  rgb(62, 101, 50, maxColorValue = 255),
+  rgb(0, 113, 136, maxColorValue = 255),
+  rgb(0, 79, 103, maxColorValue = 255),
+  rgb(239, 150, 108, maxColorValue = 255),
+  rgb(241, 164, 45, maxColorValue = 255),
+  rgb(188, 214, 81, maxColorValue = 255),
+  rgb(0, 181, 228, maxColorValue = 255),
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+tsy_palette10 <- c(
+  rgb(0, 113, 136, maxColorValue = 255),
+  rgb(0, 79, 103, maxColorValue = 255),
+  rgb(239, 150, 108, maxColorValue = 255),
+  rgb(241, 164, 45, maxColorValue = 255),
+  rgb(188, 214, 81, maxColorValue = 255),
+  rgb(0, 181, 228, maxColorValue = 255),
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+tsy_palette9 <- c(
+  rgb(0, 79, 103, maxColorValue = 255),
+  rgb(239, 150, 108, maxColorValue = 255),
+  rgb(241, 164, 45, maxColorValue = 255),
+  rgb(188, 214, 81, maxColorValue = 255),
+  rgb(0, 181, 228, maxColorValue = 255),
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+tsy_palette8 <- c(
+  rgb(239, 150, 108, maxColorValue = 255),
+  rgb(241, 164, 45, maxColorValue = 255),
+  rgb(188, 214, 81, maxColorValue = 255),
+  rgb(0, 181, 228, maxColorValue = 255),
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+tsy_palette7 <- c(
+  rgb(241, 164, 45, maxColorValue = 255),
+  rgb(188, 214, 81, maxColorValue = 255),
+  rgb(0, 181, 228, maxColorValue = 255),
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+tsy_palette6 <- c(
+  rgb(188, 214, 81, maxColorValue = 255),
+  rgb(0, 181, 228, maxColorValue = 255),
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+tsy_palette6_rev <- c(
+  rgb(0, 131, 172, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(0, 181, 228, maxColorValue = 255),
+  rgb(188, 214, 81, maxColorValue = 255)
+
+)
+
+tsy_palette5 <- c(
+  rgb(0, 181, 228, maxColorValue = 255),
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+tsy_palette4 <- c(
+  rgb(169, 167, 165, maxColorValue = 255),
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+
+tsy_palette3 <- c(
+  rgb(62, 64, 58, maxColorValue = 255),
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+tsy_palette2 <- c(
+  rgb(103, 168, 84, maxColorValue = 255),
+  rgb(0, 131, 172, maxColorValue = 255)
+)
+
+read1 <- read_excel("C:/Users/HughesT/R/Method/Data for release (confidentialised).xlsx"
+                    , sheet = "Data"
+                    ,col_types="text")
+
+setDT(read1)
+
+```
+
+## Executive Summary
+
+New Zealand is characterised by very high levels of inward and outward migration, both temporary and permanent. These population movements have important fiscal consequences, as illustrated in the Treasury’s recent long-term fiscal statement. Net migration affects fiscal aggregates, and transnational population movements affect how the costs and benefits of public finances are distributed between people.
+
+This paper describes the development of a population dataset that captures these movements in and out of the country. The ambition is to attach fiscal information to the population dataset in future, to help understand longitudinal patterns of expenditure and revenue among different cohorts of people such as temporary or permanent migrants, New Zealand emigrants and returning New Zealanders.
+
+The New Zealand population is typically estimated as a ‘stock’ concept as at a point in time. But fiscal analysis usually focuses on flows of revenue and expenditure over periods of time such as a year. This paper thus develops a ‘flow’ concept of population. The focus is on the number of days someone is in the country in a year. Even if someone is not part of the ‘usual’ population, for the time they are present in the country they will have an impact on fiscal aggregates. On the revenue side, they will contribute GST, at least, and perhaps income tax as well. And on the expenditure side, more people means more pressure on infrastructure and social services.
+
+I describe the population dataset as capturing a ‘transnational’ population, in contrast to the typical ‘resident’ population. This term transnationalism refers to both long-term immigration into and emigration out of New Zealand. It also refers to onward migration of immigrants to other countries, return migration of emigrants (after an OE, say) and diverse patterns of temporary work, residence or study.
+
+This note reflects the analytical structure used to build up the population dataset. I start by defining physical presence in the country. In the second stage I develop a definition of residence, then add information about the legal basis for presence in the country. In the final stage I use this information to develop and apply a set of transnational states. The final section illustrates the analytical possibilities of the data by showing transitions between different transnational states for different cohorts of students arriving in New Zealand, showing that many go on to become temporary workers and then residents. 
+  
+## Stage one: Presence in New Zealand
+
+The first stage of this project has involved establishing physical presence in New Zealand. Statistics New Zealand includes people in the experimental administrative census based on administrative activity. For example, people are included if there is evidence of them recently paying tax, using a public hospital, or being enrolled in a school.
+
+This project also makes use of administrative activity, but does so in a different way for three reasons. First, the activity-based approach can only be applied to members of the IDI spine^[The IDI spine is the core of the IDI, to which all other tables are attached. It contains a unique identifier for all people to have ever been resident in New Zealand, derived from a combination of birth, tax, and immigration records.], whereas many of those to visit New Zealand temporarily are not on the spine. Two, the administrative activity records are increasingly patchy prior to 2006, making them an unreliable basis to identify presence in earlier years. And three, not all those present in the country can be expected to be present in the usual tax, health and other records, especially if they are only present temporarily.
+
+The data structure in this project is organised around calendar years, rather than snapshots at a point of time (like 30 June). The years covered are 1999-2024. For each year, people are included as present in New Zealand if there is evidence of them spending at least one day here during the year. The total increased from 5.58m in 1999 to 8.77m in 2019, before declining to 5.49m in 2021 due to the closed borders. Since the borders reopened, the number of people spending at least one day in NZ increased to 8.7m in 2024.
+
+The primary evidence for concluding that someone is present in New Zealand is shown in figures 1 and 2. Where there is evidence from multiple sources, only one is shown, with the order as follows. People are included as present in a year if they are not known to be deceased from the personal details table and also:
+
+### Inclusions
+
+The primary reason for each person's inclusion as present in New Zealand is shown in figures 1 and 2. Where there is evidence from multiple sources, only one is shown, with the order as follows. People are included as present in a year if they are not known to be deceased from the personal details table and also:
+
+*	crossed the border in the year, or
+
+*	had any non-border administrative activity in the year, or
+
+*	neither of the above but was born in New Zealand, is aged under 5, and has has not departed New Zealand since birth without a subsequent return, or
+
+*	none of the above, but had administrative activity in the last two years and has not departed New Zealand without a subsequent return
+
+*	none of the above, but first arrived in New Zealand in the last two years, is a spine member, and has not subsequently departed.
+
+For the years 1999-2007, people are also included if there is evidence of future administrative activity before 2009 and there is no evidence of them arriving in the country from overseas before that future activity.
+
+#### Figures 1-2 {.tabset}
+
+##### Figure 1
+
+```{r Fig1, echo=FALSE}
+plot1 <- read1[table_nbr==1&measure!='S'
+              ,.(total=sum(as.numeric(measure))/1000000)
+              , by=.(yr=as.numeric(var1_value)
+                    ,presence_reason=var2_value)]
+
+plot1$presence_reason <- factor(plot1$presence_reason, levels =
+                                  c('Future activity etc'
+                                    , 'Prior activity'
+                                    , 'Prior arrival'
+                                    , 'NZ born, under 5'
+                                    , 'Activity'
+                                    , 'Border crossing'
+                               ))
+
+ggplot(plot1, aes(fill=presence_reason, x=yr, y=total)) +
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 1: Most people in NZ are known to be so from border movements
+or other activity, especially after 2003"
+       , subtitle = 'Millions of people to spend at least one day in NZ'
+      , x="Year", y = "N")+
+  theme_minimal()+
+  scale_fill_manual(name = "Reason for presence", values=tsy_palette6)
+```  
+
+##### Figure 2
+
+```{r Fig2, echo=FALSE}
+plot2 <- read1[table_nbr==1&measure!='S'
+              ,.(total=sum(as.numeric(measure))/1000000)
+              , by=.(yr=as.numeric(var1_value)
+                    , presence_reason=var2_value
+                    , person_type = var3_value)]
+
+plot2$presence_reason <- factor(plot2$presence_reason, levels =
+                                  c('Future activity etc'
+                                    , 'Prior activity'
+                                    , 'Prior arrival'
+                                    , 'NZ born, under 5'
+                                    , 'Activity'
+                                    , 'Border crossing'
+                               ))
+
+plot2$person_type <- factor(plot2$person_type, levels =
+                                  c('Non-spine (other)'
+                                    , 'Non-spine (AU/NZ)'
+                                    , 'Spine'
+                               ))
+
+ggplot(plot2, aes(fill=presence_reason, x=yr, y=total)) +
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 2: The reason for presence varies by spine membership
+  and passport type"
+  , subtitle = "Millions of people to spend at least one day in NZ"     
+  , x="Year", y = "N")+
+    theme_minimal()+
+  theme(axis.text.x = element_text(angle=90, hjust=1, vjust=0.5))+
+  facet_wrap(vars(person_type))+
+  scale_fill_manual(name = "Reason for presence", values=tsy_palette6)
+```  
+
+#### Border information
+
+The border crossing information is treated as the primary source as it has complete coverage back to 1999. Someone is included as present in the country during a year if there is a record of them arriving or departing in the year. This accounts for the majority of inclusions from 2004 to 2019 (reflecting growth in the number of visitors to the country). For people not on the spine and who have never crossed the border on a NZ or Australian passport, this is the only way that someone can be included as present in the country.
+
+#### Administrative activity
+
+The next most common reason for inclusion as present is record of administrative activity in the year. This approach mimics that of the administrative population census, but is somewhat different. First, more types of activity are included to try and correct for incomplete coverage among many datasets in the earlier years. Second, tertiary activity is excluded because data exploration revealed some people with tertiary enrolments (and thus present in the administrative population census) with no border movements, no visa information (student or otherwise) and no other evidence of activity in New Zealand.
+
+The number of people with each type of administrative activity is shown in figure 3 (for under 18s) and figure 5 (for adults). These figures illustrate the incomplete coverage in both early years and the final year (as there are delays in some organisations providing data to Stats NZ).
+
+Figure 4 shows that activity can be derived from seven variables for children. The first four variables have full coverage between 1999 and 2024, and account for nearly all those children flagged up as having any activity prior to 2006. In order of importance, they are:
+
+* ACC claims
+
+* Hospital discharges
+
+* IR tax payment (excluding withholding payments, which can be paid by non-residents earning passive investment income)
+
+* Child, youth and family (Oranga Tamariki) notifications (1999-2023)
+
+However, these four types of activity cover less than half of children in later years, illustrating that activity information substantially underestimates the number of children in New Zealand prior to 2006, when the school and primary health data sets become available. Three additional variables are needed to identify activity in these later years:
+
+* Primary health organisation (PHO) enrolment (2005-2019)
+
+* National enrolment service (NES) enrolment (2019-2023)
+
+* School enrolment (available 2006-2023)
+
+Other activities such as presence on the immunisation register provide no additional information.
+
+For adults, coverage is better back to 1999, with tax payment being the most important source of activity information, followed in earlier years by:
+
+* MSD benefits (1999-2023)
+
+* ACC claims (1999-2023)
+
+* Hospital discharges (1999-2023)
+
+And in later years by primary health enrolments. Additional activity flags add no further information.
+
+#### Figures 3-6 {.tabset}
+
+##### Figure 3
+
+```{r Fig3, echo=FALSE}
+
+plot3 <- read1[table_nbr==9&var1_value%in%c('1999','2009','2019','2024')
+               ,.(total=sum(as.numeric(measure))/1000)
+               , by=.(yr=as.numeric(var1_value)
+                      ,activity=var2_value)]
+
+plot3$activity <- factor(plot3$activity, levels =
+                           c('Any'
+                             , 'NES'
+                             , 'PHO'
+                             , 'School'
+                             , 'Pharma'
+                             , 'NNPAC'
+                             , 'NIR'
+                             , 'Labs'
+                             , 'ACC'
+                             , 'Hospital'
+                             , 'IR'
+                             , 'B4SC'
+                             , 'CYF'
+                             , 'PRIMHD'
+                             , 'MSD'
+                           ))
+
+ggplot(plot3, aes(x=activity, y=total))+
+  geom_bar(fill= '#0083ac', position= "dodge", stat="identity")+
+  labs(title = "Figure 3: Children are identified as active primarily from
+PHO/NES and schools data in later years, ACC/hospital data before 2006"
+       , subtitle = "Thousands of under-18s with administrative activity"
+       , x="Activity", y = 'N')+
+  theme_minimal()+
+  theme(axis.text.x=element_text(angle = -90, hjust=0))+
+  facet_wrap(vars(yr),ncol=2)
+
+```
+
+##### Figure 4
+
+```{r Fig4, echo=FALSE}
+
+read4.1 <- read1[table_nbr==10&var1_value%in%c('1999','2009','2019','2024')
+               ,.(subtotal=sum(as.numeric(measure)))
+               , by=.(yr=as.numeric(var1_value)
+                      ,activity=var2_value)]
+
+read4.2 <- read1[table_nbr==10
+                 &var1_value%in%c('1999','2009','2019','2024')
+                 &var2_value == 'Or Other'
+               ,.(total=sum(as.numeric(measure)))
+               , by=.(yr=as.numeric(var1_value))
+                      ]
+
+read4.3 <- read4.1[.(read4.2), on=.(yr)]
+
+plot4 <-read4.3[,.(yr, activity, percent=(subtotal/total))]
+
+
+plot4$activity <- factor(plot4$activity, levels =
+                           c('ACC'
+                           , 'Or Hospital'
+                           , 'Or IR'
+                           , 'Or CYF'
+                           , 'Or NES'
+                           , 'Or PHO'
+                           , 'Or School'
+                           , 'Or Other'
+                           ))
+
+ggplot(plot4, aes(x=activity, y=percent)) +
+  geom_bar(fill= '#0083ac', position= "dodge", stat="identity")+
+  labs(title = "Figure 4: After the first seven activity types,
+additional flags identify almost no extra children as present"
+       , subtitle= "Proportion of children with administrative activity"
+       , x="Activity", y = 'Percent')+
+  theme_minimal()+
+  theme(axis.text.x=element_text(angle = -90, hjust=0))+
+  scale_y_continuous(labels=scales::percent)+
+  facet_wrap(vars(yr),ncol=2)
+
+```
+
+
+##### Figure 5
+
+```{r Fig5, echo=FALSE}
+
+plot5 <- read1[table_nbr==11&var1_value%in%c('1999','2009','2019', '2024')
+               ,.(total=sum(as.numeric(measure))/1000000)
+               , by=.(yr=as.numeric(var1_value)
+                      ,activity=var2_value)]
+
+plot5$activity <- factor(plot5$activity, levels =
+                           c('Any'
+                             , 'NES'
+                             , 'PHO'
+                             , 'IR'
+                             , 'Pharma'
+                             , 'Labs'
+                             , 'NNPAC'
+                             , 'ACC'
+                             , 'MSD'
+                             , 'Hospital'
+                             , 'PRIMHD'
+                             , 'Justice'
+                             , 'Offender'
+                             , 'Victim'
+                             , 'School'
+                             , 'Cancer'
+                           ))
+
+ggplot(plot5, aes(x=activity, y=total))+
+  geom_bar(fill= '#0083ac', position= "dodge", stat="identity")+
+  labs(title = "Figure 5: Adults are identified as active primarily from
+tax and health data in later years, ACC/MSD data before 2006"
+       , subtitle = "Millions of people aged 18+ with administrative activity"
+       , x="Activity", y = 'N')+
+  theme_minimal()+
+  theme(axis.text.x=element_text(angle = -90, hjust=0))+
+  facet_wrap(vars(yr),ncol=2)
+  
+```
+
+##### Figure 6
+
+```{r Fig6, echo=FALSE}
+
+read6.1 <- read1[table_nbr==12&var1_value%in%c('1999','2009','2019','2024')
+                 ,.(subtotal=sum(as.numeric(measure)))
+                 , by=.(yr=as.numeric(var1_value)
+                        ,activity=var2_value)]
+
+read6.2 <- read1[table_nbr==12
+                 &var1_value%in%c('1999','2009','2019','2024')
+                 &var2_value == 'Or Other'
+                 ,.(total=sum(as.numeric(measure)))
+                 , by=.(yr=as.numeric(var1_value))
+]
+
+read6.3 <- read6.1[.(read6.2), on=.(yr)]
+
+plot6 <-read6.3[,.(yr, activity, percent=(subtotal/total))]
+
+
+plot6$activity <- factor(plot6$activity, levels =
+                           c('IR'
+                             , 'Or MSD'
+                             , 'Or ACC'
+                             , 'Or Hospital'
+                             , 'Or NES'
+                             , 'Or PHO'
+                             , 'Or Pharma'
+                             , 'Or Labs'
+                             , 'Or NNPAC'
+                             , 'Or Other'
+                             
+                           ))
+
+ggplot(plot6, aes(x=activity, y=percent)) +
+  geom_bar(fill= '#0083ac', position= "dodge", stat="identity")+
+  labs(title = "Figure 6: After the first six activity types,
+additional flags identify almost no extra adults as present"
+       , subtitle= "Proportion of adults with administrative activity"
+       , x="Activity", y = 'Percent')+
+  theme_minimal()+
+  theme(axis.text.x=element_text(angle = -90, hjust=0))+
+  scale_y_continuous(labels=scales::percent)+
+  facet_wrap(vars(yr),ncol=2)
+
+```
+
+
+#### NZ-born under-fives
+
+This category mimics one of the inclusion criteria for the administrative population census. It captures a small number of people in earlier years. After 2006, this category captures hardly anyone, as the availability of the primary health data capture young children via activity.
+
+#### Prior arrivals and prior activity
+
+The next categories captures people without any activity or border crossing in the current year, but who had activity or border crossings in earlier years without subsequently departing. Prior arrivals are an important category prior to 2006, at which point activity information becomes complete enough to capture nearly everyone - generally through current-year activity, but in some cases through prior-year activity.
+
+#### Future activity
+
+The final category is necessary to deal with the fact that the dataset is left censored. Because the data only goes back to 1999, there will be people who were born or arrived in NZ prior to 1999, and so were in the country in 1999 but are not being picked up as such by the other categories. This final category only applies to the first few years of the dataset to reflect patchy coverage of administrative data. Someone is included as present in the years 1999-2006 if their entrance to the country is not subsequently signalled by an arrival, and they also have activity no later than 2008. 
+
+### Comparison with official figures
+
+As a further test, the resulting ‘present population’ can be compared with official figures. Conceptually, the present population should be quite similar to the estimated resident population plus the number of short-term visitors. The comparison between these is presented in figure 7. From 2015 onwards, the number of people present is within 0.5% of the ERP plus visitor count. However, the number of people present is higher in earlier years, with a maximum gap of 3-4% (a bit over 200,000 people in 1999).
+
+As detailed in a later section, this over-estimate in earlier years likely reflects failed matches to the IDI spine. A small but unknown proportion of people not on the spine, especially those who have crossed the border with a New Zealand passport, are likely duplicate records. When it comes to defining residence, we will deal with this issue by restricting the definition to spine members.
+ 
+#### Figure 7
+
+```{r Fig7, echo=FALSE}
+
+read7.1 <- read1[table_nbr==1&measure!='S'
+                 ,.(Present=sum(as.numeric(measure))/1000000)
+                 , by=.(yr=as.numeric(var1_value))]
+
+ERP <- data.table(yr=c(1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024)
+                  , "ERP (Infoshare)" = c(3.835100,3.857700,3.880500,3.948500,4.027200,4.087500,4.133900,4.184600,4.223800,4.259800,4.302600,4.350700,4.384000,4.408100,4.442100,4.516500,4.609400,4.714100,4.813600,4.900600,4.970300,5.072400,5.084600,5.081700,5.200000,5.290000))
+
+Visitors <- data.table(yr=c(1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024)
+                       , "Visitor arrivals" = c(1.607478
+                                                , 1.789078
+                                                , 1.909809
+                                                , 2.044962
+                                                , 2.106229
+                                                , 2.347672
+                                                , 2.382950
+                                                , 2.421561
+                                                , 2.465680
+                                                , 2.458503
+                                                , 2.458382
+                                                , 2.525044
+                                                , 2.601444
+                                                , 2.564618
+                                                , 2.717695
+                                                , 2.857400
+                                                , 3.131927
+                                                , 3.499939
+                                                , 3.733707
+                                                , 3.863217
+                                                , 3.888473
+                                                , 0.996350
+                                                , 0.206862
+                                                , 1.433832
+                                                , 2.956940
+                                                , 3.313802))
+
+read7.2 <- read7.1[.(ERP), on=.(yr)]
+
+read7.3 <- read7.2[.(Visitors), on=.(yr)]
+
+read7.4 <- read7.3[,.(yr, "ERP plus visitors"=(`ERP (Infoshare)`+`Visitor arrivals`)
+                      , Present
+                      )]
+
+plot7 <- melt(read7.4,id.vars= c("yr"),measure.vars=c("ERP plus visitors","Present"))
+
+
+ggplot(plot7, aes(colour = variable, x=yr, y=value, group=variable))+
+  theme(text=element_text(family="Nunito Sans"))+
+  geom_line()+
+  labs(title = "Figure 7: The raw estimate of the number of people present each year is 
+somewhat above the official ERP plus the number of visitor arrivals"
+        , subtitle = 'Millions of people to spend at least one day in NZ'
+        , x="Year", y = "N")+
+  theme_minimal()+
+  scale_colour_manual(name = "Population Definition", values=tsy_palette2)
+
+```
+
+
+## Stage two: Legal basis for presence in New Zealand
+
+In the second stage, I determine the legal basis for each individual’s presence in New Zealand in each year, based on the most recent visa information. If there is more than one basis for someone’s presence (such as if someone changes visa type during the year), I use a trumping hierarchy to determine predominance, with the rank ordering being:
+
+* NZ Birth citizen
+
+* Non-birth NZ citizen
+
+* Permanent resident visa holder
+
+* Resident visa holder
+
+* Non-residential worker
+
+* Australian
+
+* Student
+
+* Diplomatic etc
+
+* Visitor
+
+* Unknown (presumed resident)
+
+The composition of the 'present population' under this categorisation is shown in figure 8.
+
+
+#### Figure 8
+
+```{r Fig8, echo=FALSE}
+
+plot8 <- read1[table_nbr==1&measure!='S'
+               ,.(total=sum(as.numeric(measure))/1000000)
+                ,by=.(yr=var1_value,visa_category=var4_value)]
+
+plot8$visa_category <- factor(plot8$visa_category, levels =
+                                c('Visitor'
+                                  , 'Student'
+                                  , 'Diplomatic etc'
+                                  , 'Australian'
+                                  , 'Non-residential work'
+                                  , 'Resident'
+                                  , 'Permanent Resident'
+                                  , 'Unknown (Presumed resident)'
+                                  , 'Non-birth Citizen'
+                                  , 'Birth Citizen'))
+ggplot(plot8, aes(fill=visa_category, x=as.numeric(yr), y=total)) +
+  theme(text=element_text(family="Nunito Sans"))+
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 8: People present in NZ each year are increasingly non-NZ citizens"
+       , x="Year", y="N", subtitle = "People spending at least 1 day in NZ (millions)")+
+  theme_minimal()+
+  scale_fill_manual(name = "Presence Type", values=tsy_palette10)
+
+
+```
+
+
+
+### Legal categories
+
+#### Birth citizen
+
+All people born in NZ prior to 2006 were granted citizenship automatically, and after 2006 there is a flag in the DIA births table to indicate whether citizenship was granted or not. As this table has coverage back to 1840, there are no issues with left-censorship. The number of birth citizens present in New Zealand each year has grown fairly slowly, from about 3.1 million in 1999 to about 3.8 million in 2024.
+
+#### Non-birth citizen
+
+Information about grants of citizenship is not currently available in the IDI. Citizenship is known for those born in NZ, and has been inferred for anyone else with a record of crossing the border with a NZ passport prior to the year in question. This will provide an underestimate of the true citizenry, especially in earlier years. Some people will be wrongfully coded as residents (or with an unknown presence type) if they have not crossed the border or who have used a non-NZ passport to do so.
+
+The number of people present in the country under this category grows over time, but much of this reflects undercounting in the earlier years. The real trend could only be determined if citizenship data were added to the IDI. It is also not possible using existing data to distinguish people who have been granted citizenship via residence from those who have received citizenship from descent. Many of these people are not on the IDI spine, and so are likely to be children of NZ citizens who are temporarily visiting on a descent-based passport. But for IDI spine members, the nature of citizenship is ambiguous.
+
+#### Resident and permanent resident
+
+These categories are derived primarily from the migration spells module developed by MBIE. The permanent resident category was introduced with the Immigration Act 2010 so only applies from that point onwards. Permanent residents are quasi-citizens in that they have unlimited rights of return after leaving the country, whereas people with resident visas have more limited rights to travel overseas. In 2024, there were 476,000 resident visa holders to spend at least one day in New Zealand, and 705,000 holders of permanent resident visas. 
+
+#### Australian
+
+The following categories distinguish between various types of short-term presence. The first is Australian, which is derived from passport information for people crossing the border – many of whom are not on the IDI spine (and so not in the visas table). Australians technically have residence rights, but short-term visits are far more common, so Australians are distinguished from resident visa-holders to avoid misleading results. The number of Australians to spend at least one day in New Zealand increased from 343,000 in 1999 to 868,000 in 2024.
+
+#### Non-residential work
+
+The next three categories are derived from MBIE’s migration spells module. The first is temporary workers such as those on working holiday or seasonal worker visas. The number of temporary workers has also grown rapidly, from 45,000 in 1999 to 290,000 in 2024, though they still make up a small proportion of the total.
+
+#### Student
+
+The number of students grows rapidly, from 26,000 in 1999 to over 100,000 in 2017-2019, before falling again over the COVID years, the growing again to 93,000 in 2024.
+
+#### Diplomatic etc
+
+Diplomatic and military visas are a specialist type that apply to relatively few people, but are included for completeness. 
+
+#### Visitor
+
+The final short-term category is that of visitor. The number of visitors was growing faster than overall present population until 2019, especially after 2012, but the impact of COVID is plainly evident, with the number of visitors still not recovered in 2023. Although the drop was largest among visitors (and Australians), it is interesting to note that during the pandemic the number of people in the country reduced in all categories, including birth citizens. 
+
+#### Unknown (presumed resident)
+
+Information about visas issued prior to 1997 is unavailable, and is only reliable from 2000 according to metadata supplied by MBIE. And non-birth citizenship is only inferred after any travel on a NZ passport.
+
+As a result of these two gaps, there is a proportion of people in NZ each year where the reason for their presence is unknown. This proportion can be seen in Figure 8, and is higher for earlier years than for later years. Figure 10 shows that these people are largely identified as being in New Zealand via their activity, so there is good evidence that they are genuinely present.
+
+People in this group can be presumed to be residents (or non-birth citizens). For example, figure 9 shows that among those people who were present in New Zealand prior to 2006 for an unknown reason, many were subsequently identified as residents or citizens. Figure 11 below also shows that they spend nearly all of each year in New Zealand, a pattern much closer to that of citizens and residents. 
+
+#### Figures 9-10 {.tabset}
+
+##### Figure 9
+
+```{r Fig9, echo=FALSE}
+
+plot9 <- read1[table_nbr==6&var2_value!='NULL'&measure!='S'
+                   ,.(total=sum(as.numeric(measure))/1000)
+                   , by=.(yr=as.numeric(var1_value)
+                          ,status = var2_value
+                   )
+                ]
+
+plot9$status <- factor(plot9$status, levels =
+                                 c('Deceased'
+                                 , 'Overseas'
+                                 , 'Visitor'
+                                 , 'Student'
+                                 , 'Diplomatic etc'
+                                 , 'Non-residential work'
+                                 , 'Unknown (Presumed resident)'
+                                 , 'Australian'
+                                 , 'Resident'
+                                 , 'Permanent Resident'
+                                 , 'Non-birth Citizen'
+                                ))
+
+ggplot(plot9, aes(fill=status, x=yr, y=total)) +
+  theme(text=element_text(family="Nunito Sans"))+
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 9: People with an unknown presence type are often
+later identified as residents or non-birth citizens"
+       , subtitle = "Thousands of people present in NZ before 2006 with an unknown legal basis for presence "
+       , x="Year", y = "N")+
+  theme_minimal()+
+    scale_fill_manual(name = "Status", values=tsy_palette11)
+
+```
+
+##### Figure 10
+
+```{r Fig10, echo=FALSE}
+
+plot10 <- read1[table_nbr==1&var4_value=='Unknown (Presumed resident)'&measure!='S'
+                ,.(total=sum(as.numeric(measure))/1000)
+                , by=.(yr=as.numeric(var1_value)
+                       ,presence_reason = var2_value
+                )
+]
+
+plot10$presence_reason <- factor(plot10$presence_reason, levels =
+                                  c('Future activity etc'
+                                    , 'Prior activity'
+                                    , 'Prior arrival'
+                                    , 'NZ born, under 5'
+                                    , 'Activity'
+                                    , 'Border crossing'
+                                  ))
+
+ggplot(plot10, aes(fill=presence_reason, x=yr, y=total)) +
+  theme(text=element_text(family="Nunito Sans"))+
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 10: People with an unknown presence type
+are identified primarily by activity"
+       , subtitle = "Thousands of people present in NZ with an unknown legal basis for presence "
+       , x="Year", y = "N")+
+  theme_minimal()+
+  scale_fill_manual(name = "Presence reason", values=tsy_palette6)
+
+```
+
+
+## Stage three: Defining residence 
+
+From data about movements across the border, we calculate the number of days spent in NZ or overseas each year. This can then be used to distinguish people who are resident from those who are temporarily in the country. This is mostly unambiguous. Most residents identify themselves clearly by not leaving the country at all in a year, or leaving for only a few weeks (See figures 11 and 12). And most visitors only stay for a few weeks as well. The distribution is highly bimodal overall.
+
+However, there is some ambiguity on the margins. One issue is that quite a lot of students and non-residential workers cluster around 5-7/12 months in NZ. Another issue is that someone may start or finish a residence spell in a given calendar year, but only be in the country for a few months of that year. For example, if someone permanently migrates to NZ and arrives in September, it is somewhat ambiguous whether they are 'resident' in NZ in that year of arrival.
+
+These issues both partly reflect the structure of the data in terms of calendar years, rather than at a point in time. The official approach to defining residence is the 12/16 test. For migration statistics, an arrival is treated as a new migrant if they were not previously a resident, and spend 12 out of the next 16 months in the country. For the administrative population census, someone is treated as resident if they are in the country at the time of the snapshot and met the 12/16 rule as at their most recent arrival. 
+
+This approach can not be directly applied to the data as structured, so I have tested a range of alternative thresholds as proxies for the official measure.
+
+These tests are:
+
+* 6 months out of 12 in current year
+
+* 9 months out of 12 in current year
+
+* 12 months out of 24 (covering current and previous year)
+
+* 12 months out of 24 (covering current and subsequent year)
+
+* 18 months out of 36 (covering current, previous and subsequent years)
+
+In all cases someone born in NZ in the year is included as resident in that year. As shown in figure 13, the 9/12 definitions provides aggregate counts most similar to the ERP, within 100k of the official ERP number in most years if restricting the analysis to members of the IDI spine.  
+
+However, all definitions provide population estimates in excess of the ERP if including non-spine members (Figure 14). I conclude that these 'non-spine residents' are primarily duplicate records, i.e. failed matches to the spine. This is based on the fact that:
+
+* the number is higher in earlier years, for which matching rates were lower
+
+* they are primarily people with NZ passports (Figure 15)
+
+* and are primarily of working age (Figure 16), so you would expect them to be active in at least some datasets (like tax and health), yet
+
+* they are not, being included as present solely based on border movements (Figure 17).
+
+The preferred definition also diverges somewhat from the official erp number in the last few years of the series, during the covid and post-covid years. As shown below in Figure 18, this issue also applies to the IDI-ERP, so likely reflects difficulty in accurately estimating the population during this unusual period.
+
+#### Figures 11-17 {.tabset}
+
+##### Figure 11
+
+```{r Fig11, echo=FALSE}
+
+read11.1 <- read1[table_nbr==8&var2_value!='NULL'&measure!='S'&var1_value==2018
+                  ,.(subtotal=sum(as.numeric(measure))/1000000)
+                  ,by=.(yr=var1_value
+                        , visa_category = var2_value
+                        ,days=as.numeric(var3_value))]
+
+read11.2 <- read1[table_nbr==8&var2_value!='NULL'&measure!='S'&var1_value==2018
+                  ,.(total=sum(as.numeric(measure))/1000000)
+                  ,by=.(yr=var1_value
+                        , visa_category = var2_value
+                  )]
+
+read11.3 <- read11.1[read11.2, on=.(yr,visa_category)]
+
+read11.4 <- read11.3[,.(percent=subtotal/total)
+                     ,by=.(yr,days, visa_category)]
+
+plot11 <- read11.4[days==365]
+
+plot11$visa_category <- factor(plot11$visa_category, levels =
+                                 c('Unknown (Presumed resident)'
+                                   , 'Birth Citizen'
+                                   , 'Resident'
+                                   , 'Permanent Resident'
+                                   , 'Non-birth Citizen'
+                                   , 'Non-residential work'
+                                   , 'Student'
+                                   , 'Diplomatic etc'
+                                   , 'Visitor'
+                                   , 'Australian'
+                                   ))
+
+ggplot(plot11, aes(fill=visa_category, x=visa_category, y=percent)) +
+  geom_bar(fill= '#0083ac',position= "stack", stat="identity")+
+  labs(title = "Figure 11: Many people spend the entire year
+  without leaving the country"
+       , x="Legal basis", y="%", subtitle = "Proportion of people present in NZ in 2018 who are so for 365 days")+
+  theme_minimal()+
+  theme(axis.text.x=element_text(angle = -90, hjust=0))+
+  scale_y_continuous(labels=scales::percent)
+
+```
+
+##### Figure 12
+
+```{r Fig12, echo=FALSE}
+
+read12.1 <- read1[table_nbr==8&var2_value!='NULL'&var1_value==2018
+                ,.(subtotal=sum(as.numeric(measure))/1000000)
+                ,by=.(yr=var1_value
+                      , visa_category = var2_value
+                      ,days=as.numeric(var3_value))]
+
+read12.2 <- read1[table_nbr==8&var2_value!='NULL'&var1_value==2018
+                ,.(total=sum(as.numeric(measure))/1000000)
+                ,by=.(yr=var1_value
+                      , visa_category = var2_value
+                      )]
+
+read12.3 <- read12.1[read12.2, on=.(yr,visa_category)]
+
+read12.4 <- read12.3[visa_category!='Unknown (Presumed resident)'
+                   ,.(percent=subtotal/total)
+                   ,by=.(yr,days, visa_category)]
+
+plot12 <- read12.4[days<365]
+
+plot12$visa_category <- factor(plot12$visa_category, levels =
+                                c('Visitor'
+                                  , 'Student'
+                                  , 'Diplomatic etc'
+                                  , 'Australian'
+                                  , 'Non-residential work'
+                                  , 'Resident'
+                                  , 'Permanent Resident'
+                                  , 'Unknown (Presumed resident)'
+                                  , 'Non-birth Citizen'
+                                  , 'Birth Citizen'))
+
+ggplot(plot12, aes(fill=visa_category, x=days, y=percent)) +
+  theme(text=element_text(family="Nunito Sans"))+
+  geom_bar(fill= '#0083ac',position= "stack", stat="identity")+
+  labs(title = "Figure 12: Most people who are present are here for nearly all
+  or nearly none of the year"
+       , x="Days in NZ (excluding 365)", y="%", subtitle = "Proportion of people present in NZ in 2018")+
+  theme_minimal()+
+  facet_wrap(vars(visa_category))+
+  scale_y_continuous(labels=scales::percent)
+  
+```  
+
+##### Figure 13
+
+```{r Fig13, echo=FALSE}
+
+plot13 <- read1[table_nbr==3
+                &var3_value==1
+                &var2_value!='IDI-ERP'
+               ,.(total=sum(as.numeric(measure))/1000000)
+               , by=.(yr=as.numeric(var1_value)
+                      ,residence_threshold=var2_value
+               )]
+
+
+ggplot(plot13)+
+  geom_line(aes(colour = residence_threshold, x=yr, y=total))+
+  labs(title = "Figure 13: The 9/12 definition yields population estimates
+similar to the official ERP if excluding non-spine members"
+       , x="Year", y = "Millions of people")+
+  theme_minimal()+
+  scale_colour_manual(name = "Residence Threshold", values=tsy_palette7)
+```
+
+##### Figure 14
+
+
+```{r Fig14, echo=FALSE}
+
+plot14 <- read1[table_nbr==3&var2_value!='IDI-ERP'
+               ,.(total=sum(as.numeric(measure))/1000000)
+               , by=.(yr=as.numeric(var1_value)
+                      ,residence_threshold=var2_value
+               )]
+
+
+ggplot(plot14)+
+  geom_line(aes(colour = residence_threshold, x=yr, y=total))+
+    labs(title = "Figure 14: However, all definitions yield a higher population estimate 
+than the ERP if including non-spine members"
+       , x="Year", y = "Millions of people")+
+  theme_minimal()+
+  scale_colour_manual(name = "Residence Threshold", values=tsy_palette7)
+
+```
+
+
+##### Figure 15
+
+```{r Fig15, echo=FALSE}
+
+plot15 <- read1[table_nbr==4&measure!='S'&var2_value==0&!(is.null(var4_value))
+               ,.(total=sum(as.numeric(measure))/1000)
+               , by=.(yr=as.numeric(var1_value)
+                      ,visa_category=var4_value)
+               ]
+
+plot15$visa_category <- factor(plot15$visa_category, levels =
+                                c('Visitor'
+                                  , 'Student'
+                                  , 'Diplomatic etc'
+                                  , 'Non-residential work'
+                                  , 'Australian'
+                                  , 'Resident'
+                                  , 'Permanent Resident'
+                                  , 'Unknown (Presumed resident)'
+                                  , 'Non-birth Citizen'
+                                  , 'Birth Citizen'))
+
+ggplot(plot15, aes(fill = visa_category, x=yr, y=total)) +
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 15: Non-spine 'residents' are mostly non-birth NZ citizens"
+       , subtitle = "Thousands of non-spine people to spend at least nine months in NZ"
+       , x="Year", y = "N")+
+  theme_minimal()+
+  scale_fill_manual(name = "Basis for residence", values=tsy_palette9)
+
+```
+
+##### Figure 16
+
+```{r Fig16, echo=FALSE}
+
+plot16 <- read1[table_nbr==5&var1_value%in%c(1999,2009,2019)&var2_value==0
+               ,.(total=sum(as.numeric(measure))/1000)
+               , by=.(yr=as.numeric(var1_value)
+                      ,age=as.numeric(var3_value))
+]
+
+plot16$yr <- factor(plot16$yr, levels = c('1999','2009','2019'))
+
+ggplot(plot16, aes(fill = yr, x=age, y=total)) +
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 16: Non-spine 'residents' are mostly of working age"
+       , subtitle = "Thousands of non-spine people to spend at least nine months in NZ"
+       , x="Year", y = "N")+
+  theme_minimal()+
+  facet_wrap(vars(yr))+
+  scale_fill_manual(name = "Year", values=tsy_palette3)
+
+```
+
+##### Figure 17
+
+```{r Fig17, echo=FALSE}
+
+plot17 <- read1[table_nbr==4&measure!='S'&var2_value==0
+               ,.(total=sum(as.numeric(measure))/1000)
+               , by=.(yr=as.numeric(var1_value)
+                      ,presence_reason=var3_value)
+               ]
+
+plot17$presence_reason <- factor(plot17$presence_reason,
+                                 levels = c('Future activity etc'
+                                            , 'Prior activity'
+                                            ,'Prior arrival'
+                                            ,'Activity'
+                                            ,'Border crossing')
+                                 )
+
+ggplot(plot17, aes(fill = presence_reason, x=yr, y=total)) +
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 17: Non-spine 'residents' are mostly present due to prior arrival
+or border crossing"
+       , subtitle = "Thousands of non-spine people to spend at least nine months in NZ"
+       , x="Year", y = "N")+
+  theme_minimal()+
+  scale_fill_manual(name = "Spine Member", values=tsy_palette5)
+
+```
+
+
+### Comparison with IDI-ERP definition
+
+The final definition of residence (spine members spending at least nine months of the year) yields a figure quite similar to the IDI-ERP but not exactly the same. This is to be expected as the concepts are somewhat different. The 9/12 spine series is shown in figure 18, alongside the official ERP series and the IDI-ERP series from the administrative population census. The gap between my definition and the official ERP is larger in most recent years, but this is also the case for the IDI-ERP. This likely reflects the difficulty in accurately estimating the population during the COVID-19 pandemic and afterwards, a period in which usual patterns of movement across borders have broken down. 
+
+The overlap between the sets is shown in Figure 19. There are two areas where the sets do not overlap - IDI-ERP only, and 9/12 Only. 
+
+#### IDI-ERP Only
+
+There are some people who are in the IDI-ERP but not included under my definition - a bit over 100k in most years. The main explanation for this is the difference between a point-in-time and calendar year definition. The IDI ERP provides a person-level estimate of those people who are part of the 'usually resident' population at a point of time. This point-in-time definition means that people are included, for example, who may only have been in the country for a short time but are expected to stay based on their visa type or NZ citizenship. It also includes people who have been in the country for a long time but are shortly to leave it. Both of these groups would be excluded from the calendar year definition I use on the basis on insufficient days in NZ - see Figure 20.
+
+
+#### 9/12 Only
+
+There are also some people who are treated as resident under my definition but who are not in the IDI-ERP- between 100k and 150k in most years. There are two main reasons why someone may be in this category. First, there are people present in the country for more than nine months but on a non-permanent visa type, such as a temporary work visa - see Figure 21. Second, I have included a wider set of activities in my definition than used in the IDI-ERP. As shown in Figure 22, most birth citizens, non-birth citizens and unknowns are included as present in the country on the basis of activity, and so would be included in the IDI-ERP if it included a wider set of activity flags. For example, this group of people includes some with evidence of police and corrections activity, but little tax or benefit activity. 
+
+
+#### Figures 18-21 {.tabset}
+
+##### Figure 18
+
+```{r Fig18, echo=FALSE}
+
+plot18 <- read1[table_nbr==3&var3_value==1&var2_value %in% c('erp','IDI-ERP','nine_twelve')
+                ,.(total=sum(as.numeric(measure))/1000000)
+                , by=.(yr=as.numeric(var1_value)
+                       ,residence_threshold=fcase(var2_value=='erp',"ERP",var2_value=='IDI-ERP','IDI-ERP',var2_value=='nine_twelve','9/12')
+                )]
+
+
+ggplot(plot18)+
+  geom_line(aes(colour = residence_threshold, x=yr, y=total))+
+  labs(title = "Figure 18: The 9/12 spine population is similar to the IDI-ERP,
+but both are below the official ERP"
+       , x="Year", y = "Millions of people")+
+  theme_minimal()+
+  scale_colour_manual(name = "Population definition", values=tsy_palette3)
+```
+
+##### Figure 19
+
+```{r Fig19, echo=FALSE}
+
+plot19 <- read1[table_nbr==7&var4_value==1&(var2_value==1 | var3_value ==1)
+                   ,.(total=sum(as.numeric(measure))/1000000)
+                   , by=.(yr=as.numeric(var1_value)
+                          ,status=fcase(var2_value==1 &var3_value==0, 'IDI ERP Only'
+                                        ,var2_value==0&var3_value==1, '9/12 Only'
+                                        , var2_value==1 &var3_value==1, 'Both')
+                   )
+                ]
+
+ggplot(plot19, aes(fill=status, x=yr, y=total)) +
+  theme(text=element_text(family="Nunito Sans"))+
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 19: The IDI-ERP and 9/12 definitions overlap substantially"
+       , subtitle = "Millions of people resident in NZ under different definitions"
+       , x="Year", y = "N")+
+  theme_minimal()+
+    scale_fill_manual(name = "Status", values=tsy_palette3)
+
+```
+
+##### Figure 20
+
+```{r Fig20, echo=FALSE}
+
+plot20 <- read1[table_nbr==15&measure!='S'
+                ,.(total=sum(as.numeric(measure))/1000)
+                , by=.(yr=as.numeric(var1_value)
+                       ,visa_category = var2_value)
+                ]
+
+plot20$visa_category <- factor(plot20$visa_category, levels =
+                                 c('Visitor'
+                                   , 'Student'
+                                   , 'Diplomatic etc'
+                                   , 'Non-residential work'
+                                   , 'Australian'
+                                   , 'Resident'
+                                   , 'Permanent Resident'
+                                   , 'Unknown (Presumed resident)'
+                                   , 'Non-birth Citizen'
+                                   , 'Birth Citizen'))
+
+ggplot(plot20, aes(fill=visa_category, x=yr, y=total)) +
+  theme(text=element_text(family="Nunito Sans"))+
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 20: 9/12 residents are excluded from the IDI-ERP in some cases,
+often because of a temporary visa or unknown presence type"
+       , subtitle = "Thousands of people resident under 9/12 definition but not on IDI-ERP"
+       , x="Year", y = "N")+
+  theme_minimal()+
+  scale_fill_manual(name = "Visa Category", values=tsy_palette10)
+
+```
+
+##### Figure 21
+
+```{r Fig21, echo=FALSE}
+
+
+plot21 <- read1[table_nbr==15&measure!='S'&var2_value%in%c('Birth Citizen', 'Non-birth Citizen','Unknown (Presumed resident)')
+                ,.(total=sum(as.numeric(measure))/1000)
+                , by=.(yr=as.numeric(var1_value)
+                       ,visa_category = var2_value
+                       ,presence = var3_value)
+]
+
+plot21$presence <- factor(plot21$presence, levels =
+                                  c('Future activity etc'
+                                    , 'Prior activity'
+                                    , 'Prior arrival'
+                                    , 'NZ born, under 5'
+                                    , 'Activity'
+                                    , 'Border crossing'
+                                  ))
+
+ggplot(plot21, aes(fill=presence, x=yr, y=total)) +
+  theme(text=element_text(family="Nunito Sans"))+
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 21: Most 9/12 residents excluded from the IDI-ERP
+are included in 9/12 due to activity"
+       , subtitle = "Thousands of people resident under 9/12 definition but not on IDI-ERP"
+       , x="Year", y = "N")+
+  theme_minimal()+
+  facet_wrap(~visa_category,labeller=label_wrap_gen(width=20))+
+  theme(panel.spacing.x = unit(1,"cm"))+
+  scale_fill_manual(name = "Presence reason", values=tsy_palette6)
+  
+```
+
+## Stage four: Transnational states
+
+The previous three stages are simply preparatory steps for the main purpose of this dataset, which is to define transnational states. Presence, legal basis for presence and residence are combined to create a set of mutually exclusive transnational states. Each person belongs to one and only one of these states in each year. The states are as follows. 
+
+For those resident according to the 9/12 spine definition:
+
+* Resident NZ birth citizen
+
+* Resident non-birth NZ citizen
+
+* Resident holder of a permanent resident visa
+
+* Resident holder of a resident visa
+
+* Resident Australian
+
+* Resident other
+
+
+For those not resident:
+
+* Diasporic NZ birth citizen - for people granted citizenship at birth (and who may or may not be temporarily present in the year)
+
+* Diasporic non-birth NZ citizen - for people formerly identified as non-birth citizens (and who may or may not be temporarily present in the year)
+
+* Diasporic permanent resident - for people formerly granted permanent residency (and who may or may not be temporarily present in the year)
+
+* Non-resident temporary worker - for people who are present but not resident, with the relevant visa type
+
+* Non-resident student - for people who are present but not resident, with the relevant visa type
+
+* Visiting Australian
+
+* Other visitor 
+
+
+For anyone else with no presence in New Zealand in the year:
+
+* Former resident - someone who has formerly been in NZ with a residence visa 
+
+* Former temp
+
+* Former student
+
+* Former Australian visitor
+
+* Former other
+
+* Future something - someone who has never been present in New Zealand
+
+* Not yet born - for those with a birthdate after the year in question. Doesn't cover those with null birthdates (some people not on the spine)
+
+* Deceased - those known to be deceased from the DIA mortality records
+
+* Presumed deceased - those older than 110 - mostly applies to people not in the country
+
+* Other - for anyone not otherwise captured
+
+
+### Illustrative transnational sequences
+
+The transnational states can then be organised into transnational sequences to build up a picture of each person's life course. Individual sequences can not be presented due to the confidentiality provisions of the IDI, but cohorts can be grouped together to analyse common sequences. Figures 23-25 give a sense of the potential, showing transitions over time for people who were originally granted student visas in different years. There is substantial movement between states over time, with a transition into residence common for students, often via temporary work. The divergent patterns are shown in figure 23, which also shows that many former students granted residency subsequently leave. 
+
+The transition into temporary work post-study has become much more common for students over time. This is illustrated for two example years in Figure 23, and more comprehensively in Figure 24. Figure 24 also shows that a transition to temporary work often occurs more swiftly than in the past, within one year of the initial study visa rather than after 5 years as in the past. Figure 25 shows that students are more likely to stay and be granted resident visas than in the past as well, though only after 10-15 years. The impact of the mass granting of residence during COVID-19 is also plainly evident in Figure 25.
+
+Even this basic descriptive analysis shows that the long-term fiscal and economic impact of international students is likely much different than in the past, given markedly different dynamics. In this initial phase of the project we have not yet attached fiscal information such as income tax records, but we plan to in future, to help inform strategic decisions about what types of migration are likely to make the most useful contribution to long-term fiscal sustainability. 
+
+
+#### Figures 22-24 {.tabset}
+
+##### Figure 22
+
+```{r Fig22, echo=FALSE}
+
+read22.1 <- read1[table_nbr==16
+                  &measure!='S'
+                  ,.(total=sum(as.numeric(measure))/1000)
+                  , by=.(yr=as.numeric(var1_value)
+                         ,arrival_year=var2_value
+                         ,transcat=fcase(var3_value%in%c("Diasporic Non-Birth Citizen"
+                                                         ,"Diasporic Permanent Resident"
+                                                         , "Former Resident"
+                         ), "Diasporic Resident etc"
+                         ,var3_value=="Resident Student etc","Student"
+                         ,var3_value=="Non-resident Student/Other", "Student"
+                         ,var3_value=="Resident Temporary Worker","Temporary Worker"
+                         ,var3_value=="Non-resident Temporary Worker","Temporary Worker"
+                         ,var3_value=="Resident Resident", "Resident Resident"
+                         ,var3_value=="Resident Permanent Resident","Resident Permanent Resident"
+                         ,var3_value=="Resident Non-birth Citizen","Resident Non-Birth-Citizen"
+                         , default="Other (Non-resident)"
+                         )
+                  )
+]
+
+plot22 <- read22.1[arrival_year %in% c(2004,2014)
+                   &yr>=arrival_year]
+
+plot22$transcat <- factor(plot22$transcat, levels =
+                            c('Other (Non-resident)'
+                              ,"Diasporic Resident etc"
+                              ,"Resident Non-Birth-Citizen"
+                              ,'Resident Permanent Resident'
+                              ,'Resident Resident'
+                              ,'Temporary Worker'
+                              ,'Student'
+                            ))
+
+ggplot(plot22, aes(fill=transcat, x=yr, y=total)) +
+  theme(text=element_text(family="Nunito Sans"))+
+  geom_bar(position= "stack", stat="identity")+
+  labs(title = "Figure 22: Most students leave,
+but many stay and become workers or residents"
+       , subtitle = "Thousands of people first
+granted a student visa in 2004 and 2014"
+       , x="Year", y = "N")+
+  theme_minimal()+
+  facet_wrap(vars(arrival_year),ncol=2)+
+  scale_fill_manual(name = "Transnational Category", values=tsy_palette7)
+
+```
+
+##### Figure 23
+
+```{r Fig23, echo=FALSE}
+
+read23.1 <- read1[table_nbr==16
+                  &measure!='S'
+                  &var1_value>=var2_value
+                  ,.(total=sum(as.numeric(measure))/1000)
+                  , by=.(yr=as.numeric(var1_value)
+                         ,arrival_year=var2_value
+                         ,years_since_arrival=as.numeric(var1_value)-as.numeric(var2_value)
+                         ,temp_worker=fcase(var3_value=="Resident Temporary Worker", 1
+                          ,var3_value=="Non-resident Temporary Worker",1
+                         , default=0
+                         )
+                  )
+]
+
+read23.2 <- read23.1[yr==arrival_year
+                     ,.(arrival_total=sum(total))
+                     ,by=.(arrival_year)]
+
+read23.3 <- read23.1[yr>arrival_year&temp_worker==1]
+
+read23.4 <- read23.3[read23.2, on=.(arrival_year)]
+
+plot23 <- read23.4[yr>=arrival_year&years_since_arrival %in%c(1,3,5)
+                   ,.(arrival_year=as.numeric(arrival_year)
+                      ,years_since_arrival
+                      ,workers=total/arrival_total)
+                      ]
+
+plot23$years_since_arrival <-factor(plot23$years_since_arrival, levels = c(1,3,5))
+
+
+ggplot(plot23, aes(colour=years_since_arrival, x=arrival_year, y=workers,group=years_since_arrival)) +
+  geom_line()+
+  labs(title = "Figure 23: An increasing proportion of students are
+staying on as temporary workers"
+       , subtitle = "Proportion of people first granted a student visa who are temporary workers in subsequent years"
+       , x="Year of first student visa", y = "%")+
+  theme_minimal()+
+  scale_y_continuous(labels=scales::percent)+
+  scale_colour_manual(name = "Years since student visa granted",values=tsy_palette7)
+  
+```
+
+
+##### Figure 24
+
+```{r Fig24, echo=FALSE}
+
+read24.1 <- read1[table_nbr==16
+                  &measure!='S'
+                  &var1_value>=var2_value
+                  ,.(total=sum(as.numeric(measure))/1000)
+                  , by=.(yr=as.numeric(var1_value)
+                         ,arrival_year=var2_value
+                         ,years_since_arrival=as.numeric(var1_value)-as.numeric(var2_value)
+                         ,resident=fcase(var3_value=="Resident Resident", 1
+                          ,var3_value=="Resident Permanent Resident",1
+                          ,var3_value=="Resident Non-birth Citizen",1
+                         , default=0
+                         )
+                  )
+]
+
+read24.2 <- read24.1[yr==arrival_year
+                     ,.(arrival_total=sum(total))
+                     ,by=.(arrival_year)]
+
+read24.3 <- read24.1[yr>arrival_year&resident==1]
+
+read24.4 <- read24.3[read24.2, on=.(arrival_year)]
+
+plot24<- read24.4[yr>=arrival_year&years_since_arrival %in%c(1,2,3,4,5,10,15)
+                   ,.(arrival_year=as.numeric(arrival_year)
+                      ,years_since_arrival
+                      ,workers=total/arrival_total)
+                      ]
+
+plot24$years_since_arrival <-factor(plot24$years_since_arrival, levels = c(1,2,3,4,5,10,15))
+
+ggplot(plot24, aes(colour=years_since_arrival, x=arrival_year, y=workers,group=years_since_arrival)) +
+  geom_line()+
+  labs(title = "Figure 24: About a quarter of students go on to
+become residents after 10-15 years"
+       , subtitle = "Proportion of people granted a student visa who are residents in subsequent years"
+       , x="Year of first student visa", y = "%")+
+  theme_minimal()+
+  scale_y_continuous(labels=scales::percent)+
+  scale_colour_manual(name = "Years since student visa granted",values=tsy_palette7)
+
+```
+
+### Conclusion and next steps
+
+The dataset in this paper could be used for many purposes. The code is available on github for any researchers who might want to refine it and use it for their own purposes. This paper is being published alongside another, AN25/10, which provides the first use of the dataset by exploring the fiscal implications of transnationalism for New Zealand-born citizens. Another note is being prepared focusing on tax paid by migrants, and will hopefully be published within the next few months.
+In future, this data could also be used to develop a model such as that used by the Australian Treasury to calculate the net fiscal impact of new migrants, after accounting for both tax paid and expenditure accrued.
